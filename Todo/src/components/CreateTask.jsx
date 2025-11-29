@@ -1,63 +1,123 @@
-import React from "react";
-import "../styles/CreateTask.css"
-import {useState} from "react";
+import React, { useState, useEffect } from "react";
+import "../styles/CreateTask.css";
 import { MdDeleteOutline } from "react-icons/md";
+import { FiPlus } from "react-icons/fi";
 
-const CreateTask=()=>{
+const CreateTask = () => {
   const [inputValue, setInputValue] = useState("");
   const [todoList, setTodoList] = useState([]);
-  const [checkboxState,setCheckboxState]=useState(false);
-  const handleInputChange = (e) =>{
-    setInputValue(e.target.value)
-  }
 
-  const handleClick = () =>{
-    if (inputValue === "") {
-        alert("Enter Valid Text");
-        return;
+  useEffect(() => {
+    const storedTodos = JSON.parse(localStorage.getItem('todoList'));
+    if (storedTodos) {
+      setTodoList(storedTodos);
     }
-    let data = {
-      text:inputValue,
-      count:todoList.length,
-      checkboxState:false
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('todoList', JSON.stringify(todoList));
+  }, [todoList]);
+
+  const handleInputChange = (e) => {
+    setInputValue(e.target.value);
+  };
+
+  const handleClick = () => {
+    if (inputValue.trim() === "") {
+      alert("Please enter a valid task."); 
+      return;
     }
-    setTodoList([...todoList, data])
+    
+    const newTodo = {
+      id: Date.now(), 
+      text: inputValue.trim(),
+      isCompleted: false,
+    };
+
+    setTodoList([newTodo, ...todoList]);
     setInputValue("");
-    console.log("todoList", [...todoList, data]);
-  }
-  const handleChangeCheckbox = () =>{
-    setCheckboxState(prev=>!prev)
+  };
 
-  }
-  const handleDelete = (id) =>{
-    setTodoList(prevList=>prevList.filter(item=>item.count!==id));
+  const handleToggle = (id) => {
+    setTodoList(prevList => 
+      prevList.map(item => 
+        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
+      )
+    );
+  };
 
-  }
+  const handleDelete = (id) => {
+    setTodoList(prevList => prevList.filter(item => item.id !== id));
+  };
 
   return (
-    <div>
-      <h1 className="todos-heading">Todos</h1>
-      <h1 className="create-task-heading">
-          Create <span className="create-task-heading-subpart">Task</span>
-      </h1>
-      <input className="todo-user-input" placeholder="What needs to be done?" onChange={handleInputChange} value={inputValue}/>
-      <button className="button" onClick={handleClick}>Add</button> 
-      <h1 className="todo-items-heading">
-        My<span className="todo-items-heading-subpart">Tasks</span>
-      </h1>
-        {todoList.map((i) =>(
-          <div key={i.count} style={{display:"flex",alignItems: "center"}}>
-            <input type="checkbox" checked={checkboxState} className="checkbox-input " onClick={handleChangeCheckbox}></input>
-            <div className="label-container">
-              <h1 className="label-text" style={{ textDecoration: checkboxState ? "line-through" : "none" }}>{i.text}</h1>
-              <div className="delete-icon-container">
-              <MdDeleteOutline className="delete-icon" onClick={()=>handleDelete(i.count)}/>
-              </div>
-            </div>        
+    <div className="app-background"> 
+      <div className="modern-todo-container">
+        <h1 className="modern-todos-heading">
+          My <span className="accent-text">Tasks</span>
+        </h1>
+
+        <div className="input-section">
+          <h2 className="create-task-heading">
+            What's on your mind?
+          </h2>
+          <div className="input-group">
+            <input 
+              className="todo-user-input" 
+              placeholder="e.g., Buy groceries, Learn React hooks..." 
+              onChange={handleInputChange} 
+              value={inputValue} 
+              onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                      handleClick();
+                  }
+              }}
+            />
+            <button className="add-button" onClick={handleClick} aria-label="Add Task">
+              <FiPlus className="add-icon" />
+              Add
+            </button>
           </div>
-        ))}    
+        </div>
+
+        <h2 className="todo-items-heading">
+          Your <span className="accent-text">Todos</span>
+        </h2>
+        
+        <div className="todo-list-section">
+          {todoList.length === 0 ? (
+              <p className="no-tasks-message">
+                Looks like you're all caught up! ✨ Add a new task above.
+              </p>
+          ) : (
+              <div className="todo-items-wrapper">
+                {todoList.map((i) => (
+                    <div 
+                        key={i.id} 
+                        className="todo-item-card" 
+                        data-completed={i.isCompleted} 
+                    >
+                      <div className="task-details-group">
+                        <input 
+                          type="checkbox" 
+                          checked={i.isCompleted} 
+                          className="checkbox-input" 
+                          onChange={() => handleToggle(i.id)} 
+                        />
+                        <span className="label-text">{i.text}</span>
+                      </div>
+                      
+                      <button className="delete-button" onClick={() => handleDelete(i.id)} aria-label="Delete Task">
+                          <MdDeleteOutline className="delete-icon" />
+                      </button>
+                    </div>
+                ))}
+              </div>
+          )}
+        </div>
+      </div>
     </div>
   );
-}
+};
 
 export default CreateTask;
