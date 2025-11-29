@@ -1,13 +1,10 @@
 import React from "react";
-import { Header, MainContent, Footer } from "./components";
-import "./styles/index.css";
+import CreateTask  from "../src/components/CreateTask";
 
 function App() {
   return (
     <div className="app">
-      <Header />
-      <MainContent />
-      <Footer />
+      <CreateTask />
     </div>
   );
 }
